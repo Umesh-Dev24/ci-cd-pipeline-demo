@@ -1,0 +1,41 @@
+name: PR Check — Lint & Test
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  pr-check:
+    name: 🔍 PR Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 🧪 Run Tests
+        run: npm test
+
+      - name: 🔒 Security Audit
+        run: npm run audit:check
+
+      - name: 💬 PR Comment — Test Results
+        uses: actions/github-script@v7
+        if: always()
+        with:
+          script: |
+            const status = '${{ job.status }}' === 'success' ? '✅ All checks passed!' : '❌ Checks failed — please review.';
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## CI Result\n${status}\n\n**Branch:** \`${{ github.head_ref }}\`\n**Commit:** \`${{ github.sha }}\``
+            })

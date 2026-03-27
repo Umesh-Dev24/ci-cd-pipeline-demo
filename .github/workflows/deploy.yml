@@ -1,0 +1,155 @@
+name: CI/CD Pipeline — Build, Test & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  # ─────────────────────────────────────────────
+  # JOB 1: BUILD & TEST
+  # ─────────────────────────────────────────────
+  build-and-test:
+    name: 🔨 Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ⬇ Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 🔨 Build Application
+        run: npm run build
+
+      - name: 🧪 Run Tests with Coverage
+        run: npm test
+
+      - name: 📊 Upload Coverage Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 7
+
+  # ─────────────────────────────────────────────
+  # JOB 2: SECURITY AUDIT
+  # ─────────────────────────────────────────────
+  security-audit:
+    name: 🔒 Security Audit
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: ⬇ Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 🔒 Audit for Critical Vulnerabilities
+        run: npm run audit:check
+
+  # ─────────────────────────────────────────────
+  # JOB 3: DEPLOY TO AWS (only on push to main)
+  # ─────────────────────────────────────────────
+  deploy-aws:
+    name: ☁️ Deploy to AWS
+    runs-on: ubuntu-latest
+    needs: [build-and-test, security-audit]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+
+    steps:
+      - name: ⬇ Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🔑 Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id:     ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region:            ${{ secrets.AWS_REGION }}
+
+      - name: 📤 Sync to S3
+        run: |
+          aws s3 sync ./app s3://${{ secrets.S3_BUCKET_NAME }} \
+            --delete \
+            --cache-control "public, max-age=86400"
+
+      - name: 🔄 Invalidate CloudFront Cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/*"
+
+      - name: ✅ AWS Deploy Summary
+        run: |
+          echo "✅ Deployed to S3 bucket: ${{ secrets.S3_BUCKET_NAME }}"
+          echo "✅ CloudFront cache invalidated"
+
+  # ─────────────────────────────────────────────
+  # JOB 4: DEPLOY TO AZURE (only on push to main)
+  # ─────────────────────────────────────────────
+  deploy-azure:
+    name: 🌐 Deploy to Azure
+    runs-on: ubuntu-latest
+    needs: [build-and-test, security-audit]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+
+    steps:
+      - name: ⬇ Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🌐 Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          repo_token:                      ${{ secrets.GITHUB_TOKEN }}
+          action:                          'upload'
+          app_location:                    'app'
+          output_location:                 ''
+          skip_app_build:                  true
+
+      - name: ✅ Azure Deploy Summary
+        run: echo "✅ Deployed to Azure Static Web Apps"
+
+  # ─────────────────────────────────────────────
+  # JOB 5: NOTIFY (post-deploy summary)
+  # ─────────────────────────────────────────────
+  notify:
+    name: 📢 Deployment Summary
+    runs-on: ubuntu-latest
+    needs: [deploy-aws, deploy-azure]
+    if: always()
+
+    steps:
+      - name: 📢 Print Deployment Summary
+        run: |
+          echo "═══════════════════════════════════════"
+          echo "  🎉 CI/CD Pipeline Complete"
+          echo "  Branch  : ${{ github.ref_name }}"
+          echo "  Commit  : ${{ github.sha }}"
+          echo "  Author  : ${{ github.actor }}"
+          echo "  AWS     : ${{ needs.deploy-aws.result }}"
+          echo "  Azure   : ${{ needs.deploy-azure.result }}"
+          echo "═══════════════════════════════════════"

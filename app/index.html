@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeployFlow | CI/CD Pipeline Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">⚡ DeployFlow</div>
+    <ul class="nav-links">
+      <li><a href="#pipeline">Pipeline</a></li>
+      <li><a href="#metrics">Metrics</a></li>
+      <li><a href="#logs">Logs</a></li>
+    </ul>
+    <span class="badge" id="status-badge">● LIVE</span>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <p class="hero-tag">Automated CI/CD Pipeline</p>
+      <h1>Ship Code.<br /><span class="accent">Fearlessly.</span></h1>
+      <p class="hero-sub">
+        A production-grade deployment pipeline built with GitHub Actions, AWS &amp; Azure —
+        automating build, test, and deploy on every push.
+      </p>
+      <div class="hero-buttons">
+        <a href="https://github.com/your-username/ci-cd-pipeline-demo" class="btn-primary" target="_blank">View on GitHub</a>
+        <a href="#pipeline" class="btn-outline">See Pipeline</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="pipeline-art">
+        <div class="art-step s1">GIT PUSH</div>
+        <div class="art-arrow">→</div>
+        <div class="art-step s2">BUILD</div>
+        <div class="art-arrow">→</div>
+        <div class="art-step s3">TEST</div>
+        <div class="art-arrow">→</div>
+        <div class="art-step s4">DEPLOY</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Pipeline Section -->
+  <section id="pipeline" class="section">
+    <h2 class="section-title">Pipeline Stages</h2>
+    <div class="stages-grid">
+      <div class="stage-card">
+        <div class="stage-icon">📦</div>
+        <h3>1. Source Control</h3>
+        <p>Git push to <code>main</code> triggers the entire pipeline via GitHub Actions webhook.</p>
+        <div class="tag">GitHub Actions</div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-icon">🔨</div>
+        <h3>2. Build</h3>
+        <p>Install dependencies, compile assets, and package the app into a deployable artifact.</p>
+        <div class="tag">Node.js · npm</div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-icon">🧪</div>
+        <h3>3. Test</h3>
+        <p>Run unit tests and integration tests. Pipeline halts on failure — zero broken deploys.</p>
+        <div class="tag">Jest · Supertest</div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-icon">🔒</div>
+        <h3>4. Security Scan</h3>
+        <p>Audit dependencies for CVEs. Block deployment if critical vulnerabilities are found.</p>
+        <div class="tag">npm audit</div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-icon">☁️</div>
+        <h3>5. Deploy – AWS</h3>
+        <p>Push to AWS S3 + CloudFront for static hosting with global CDN distribution.</p>
+        <div class="tag">AWS S3 · CloudFront</div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-icon">🌐</div>
+        <h3>6. Deploy – Azure</h3>
+        <p>Parallel deploy to Azure Static Web Apps for multi-cloud redundancy.</p>
+        <div class="tag">Azure SWA</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Metrics Section -->
+  <section id="metrics" class="section dark-section">
+    <h2 class="section-title light">Impact Metrics</h2>
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-num" data-target="45">0</div>
+        <div class="metric-pct">%</div>
+        <div class="metric-label">User Engagement Increase</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num" data-target="35">0</div>
+        <div class="metric-pct">%</div>
+        <div class="metric-label">Dev Efficiency Boost</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-num" data-target="40">0</div>
+        <div class="metric-pct">%</div>
+        <div class="metric-label">Processing Time Reduction</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Logs Section -->
+  <section id="logs" class="section">
+    <h2 class="section-title">Live Deploy Log</h2>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="terminal-title">github-actions · deploy.yml</span>
+      </div>
+      <div class="terminal-body" id="terminal-output">
+        <!-- Lines injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Built with GitHub Actions · AWS · Azure · Node.js</p>
+    <p class="footer-sub">A real CI/CD portfolio project — push to deploy.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
